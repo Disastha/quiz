@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sætre Gård – Opplæringsquiz</title>
+
+<style>
+body { font-family: Arial; text-align:center; padding:20px; max-width:600px; margin:auto; }
+button { width:100%; padding:15px; margin:10px 0; font-size:16px; border-radius:8px; }
+.correct { color:green; font-weight:bold; }
+.wrong { color:red; font-weight:bold; }
+</style>
+</head>
+
+<body>
+
+<h1>Opplæringsquiz</h1>
+
+<div id="start">
+  <p>Skriv navnet ditt:</p>
+  <input id="name" style="width:100%; padding:10px;">
+  <button onclick="startQuiz()">Start quiz</button>
+</div>
+
+<div id="quiz" style="display:none;">
+  <p id="timer"></p>
+  <h2 id="question"></h2>
+  <div id="answers"></div>
+  <p id="feedback"></p>
+</div>
+
+<script>
+const questions = [
+  { q: "Hvordan melder du sykdom?", options: ["Telefon", "SMS", "App"], correct: 0 },
+  { q: "Hva er maks temperatur i kjøleskap?", options: ["2°C", "4°C", "8°C"], correct: 1 },
+  { q: "Hva står LAST for?", options: ["Lytt Beklag Løs Takk", "Service Modell"], correct: 0 },
+  { q: "Når må du be om legitimasjon?", options: ["Under 18", "Under 25", "Alltid"], correct: 1 },
+  { q: "Kan du servere beruset gjest?", options: ["Ja", "Nei"], correct: 1 },
+  { q: "Hva betyr FIFO?", options: ["Først inn først ut", "Først ut"], correct: 0 }
+];
+
+let shuffled = [];
+let index = 0;
+let score = 0;
+let name = "";
+let timeLeft = 120;
+let timer;
+
+function startQuiz() {
+  name = document.getElementById("name").value;
+  if (!name) {
+    alert("Skriv navn først");
+    return;
+  }
+
+  shuffled = questions.sort(() => Math.random() - 0.5);
+
+  document.getElementById("start").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+
+  timer = setInterval(updateTimer, 1000);
+  showQuestion();
+}
+
+function updateTimer() {
+  timeLeft--;
+  document.getElementById("timer").innerText = "Tid igjen: " + timeLeft + " sek";
+
+  if (timeLeft <= 0) {
+    clearInterval(timer);
+    endQuiz(true);
+  }
+}
+
+function showQuestion() {
+  let q = shuffled[index];
+  document.getElementById("question").innerText = q.q;
+
+  let answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.options.forEach((option, i) => {
+    let btn = document.createElement("button");
+    btn.innerText = option;
+    btn.onclick = () => checkAnswer(i);
+    answersDiv.appendChild(btn);
+  });
+
+  document.getElementById("feedback").innerText = "";
+}
+
+function checkAnswer(choice) {
+  let correct = shuffled[index].correct;
+
+  if (choice === correct) {
+    score++;
+    document.getElementById("feedback").innerHTML = "<span class='correct'>✅ Riktig</span>";
+  } else {
+    document.getElementById("feedback").innerHTML = "<span class='wrong'>❌ Feil</span>";
+  }
+
+  setTimeout(() => {
+    index++;
+
+    if (index >= shuffled.length) {
+      endQuiz();
+    } else {
+      showQuestion();
+    }
+  }, 800);
+}
+
+function endQuiz(timeout=false) {
+  clearInterval(timer);
+
+  let percent = Math.round((score / shuffled.length) * 100);
+
+  let html = `
+    <h2>Resultat</h2>
+    <p>${name}</p>
+    <p>Poeng: ${score}/${shuffled.length}</p>
+    <p>${percent}%</p>
+  `;
+
+  if (timeout) {
+    html += "<p class='wrong'>Tiden gikk ut</p>";
+  }
+
+  if (percent === 100) {
+    html += "<p class='correct'>✅ BESTÅTT</p>";
+  } else {
+    html += "<p class='wrong'>❌ Ikke bestått (må ha 100%)</p>";
+  }
+
+  document.body.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
